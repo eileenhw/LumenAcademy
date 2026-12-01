@@ -12,7 +12,8 @@ public class PuzzleManager : MonoBehaviour
 
     private bool puzzleCompleted = false;
 
-    // Check whether an object is completely inside the puzzle box
+    // Check whether the object's actual polygon shape
+    // is completely inside the puzzle box
     public bool IsInsideBox(ObjectDrag item)
     {
         if (item == null || puzzleBox == null)
@@ -20,23 +21,60 @@ public class PuzzleManager : MonoBehaviour
             return false;
         }
 
-        Collider2D itemCollider =
-            item.GetComponent<Collider2D>();
+        PolygonCollider2D itemCollider =
+            item.GetComponent<PolygonCollider2D>();
 
         if (itemCollider == null)
         {
+            Debug.LogWarning(
+                item.name + " does not have a Polygon Collider 2D."
+            );
+
             return false;
         }
 
-        Bounds boxBounds = puzzleBox.bounds;
-        Bounds itemBounds = itemCollider.bounds;
+        // Check every vertex of every polygon path
+        for (int pathIndex = 0;
+             pathIndex < itemCollider.pathCount;
+             pathIndex++)
+        {
+            Vector2[] points =
+                itemCollider.GetPath(pathIndex);
 
-        return boxBounds.Contains(itemBounds.min) &&
-               boxBounds.Contains(itemBounds.max);
+            foreach (Vector2 point in points)
+            {
+                // Convert the collider's local point
+                // into world position
+                Vector2 localPoint =
+                    point + itemCollider.offset;
+
+                Vector2 worldPoint =
+                    itemCollider.transform.TransformPoint(
+                        localPoint
+                    );
+
+                // Check whether this actual collider point
+                // is inside the puzzle box
+                if (!puzzleBox.OverlapPoint(worldPoint))
+                {
+                    Debug.Log(
+                        item.name +
+                        " collider point outside box: " +
+                        worldPoint
+                    );
+
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     // Check whether two objects overlap
-    public bool IsOverlapping(ObjectDrag itemA, ObjectDrag itemB)
+    public bool IsOverlapping(
+        ObjectDrag itemA,
+        ObjectDrag itemB)
     {
         if (itemA == null || itemB == null)
         {
@@ -71,11 +109,16 @@ public class PuzzleManager : MonoBehaviour
         if (!IsInsideBox(item))
         {
             item.ResetPosition();
-            Debug.Log("Object returned: Outside the box.");
+
+            Debug.Log(
+                "Object returned: Outside the box."
+            );
+
             return;
         }
 
-        // Check whether the object overlaps with another object
+        // Check whether the object overlaps
+        // with another object
         foreach (ObjectDrag other in puzzleObjects)
         {
             if (other == null || other == item)
@@ -86,23 +129,32 @@ public class PuzzleManager : MonoBehaviour
             if (IsOverlapping(item, other))
             {
                 item.ResetPosition();
-                Debug.Log("Object returned: Overlapping.");
+
+                Debug.Log(
+                    "Object returned: Overlapping."
+                );
+
                 return;
             }
         }
 
-        // Try to snap the object to its target position and rotation
+        // Try to snap the object to its target
+        // position and rotation
         if (item.TrySnapToTarget())
         {
             Physics2D.SyncTransforms();
 
-            Debug.Log(item.name + " snapped and locked!");
+            Debug.Log(
+                item.name + " snapped and locked!"
+            );
 
             CheckPuzzleCompletion();
         }
         else
         {
-            Debug.Log("Object placed, but not in the correct position.");
+            Debug.Log(
+                "Object placed, but not in the correct position."
+            );
         }
     }
 
@@ -129,7 +181,10 @@ public class PuzzleManager : MonoBehaviour
         // Show the success UI
         if (uiManager != null)
         {
-            uiManager.SendMessage("ShowSuccess", SendMessageOptions.DontRequireReceiver);
+            uiManager.SendMessage(
+                "ShowSuccess",
+                SendMessageOptions.DontRequireReceiver
+            );
         }
     }
 }

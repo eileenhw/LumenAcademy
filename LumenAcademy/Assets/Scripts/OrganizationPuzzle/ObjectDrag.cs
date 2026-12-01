@@ -13,7 +13,9 @@ public class ObjectDrag : MonoBehaviour
 
     private Camera mainCamera;
     private Vector3 dragOffset;
+
     private Vector3 startPosition;
+    private Quaternion startRotation;
 
     private SpriteRenderer spriteRenderer;
     private int originalSortingOrder;
@@ -26,13 +28,16 @@ public class ObjectDrag : MonoBehaviour
     private void Awake()
     {
         mainCamera = Camera.main;
+
         startPosition = transform.position;
+        startRotation = transform.rotation;
 
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         if (spriteRenderer != null)
         {
-            originalSortingOrder = spriteRenderer.sortingOrder;
+            originalSortingOrder =
+                spriteRenderer.sortingOrder;
         }
     }
 
@@ -54,12 +59,18 @@ public class ObjectDrag : MonoBehaviour
         }
 
         Vector3 mousePosition = Input.mousePosition;
-        mousePosition.z = -mainCamera.transform.position.z;
+
+        mousePosition.z =
+            -mainCamera.transform.position.z;
 
         Vector3 worldPosition =
-            mainCamera.ScreenToWorldPoint(mousePosition);
+            mainCamera.ScreenToWorldPoint(
+                mousePosition
+            );
 
-        dragOffset = transform.position - worldPosition;
+        dragOffset =
+            transform.position - worldPosition;
+
         isDragging = true;
 
         if (spriteRenderer != null)
@@ -77,22 +88,32 @@ public class ObjectDrag : MonoBehaviour
 
         if (Input.GetMouseButtonDown(1))
         {
-            transform.Rotate(0f, 0f, 90f);
+            transform.Rotate(
+                0f,
+                0f,
+                90f
+            );
         }
     }
 
     private void OnMouseDrag()
     {
-        if (isLocked || !isDragging || mainCamera == null)
+        if (isLocked ||
+            !isDragging ||
+            mainCamera == null)
         {
             return;
         }
 
         Vector3 mousePosition = Input.mousePosition;
-        mousePosition.z = -mainCamera.transform.position.z;
+
+        mousePosition.z =
+            -mainCamera.transform.position.z;
 
         Vector3 worldPosition =
-            mainCamera.ScreenToWorldPoint(mousePosition);
+            mainCamera.ScreenToWorldPoint(
+                mousePosition
+            );
 
         transform.position = new Vector3(
             worldPosition.x + dragOffset.x,
@@ -107,7 +128,8 @@ public class ObjectDrag : MonoBehaviour
 
         if (spriteRenderer != null)
         {
-            spriteRenderer.sortingOrder = originalSortingOrder;
+            spriteRenderer.sortingOrder =
+                originalSortingOrder;
         }
 
         if (isLocked)
@@ -124,7 +146,8 @@ public class ObjectDrag : MonoBehaviour
         }
     }
 
-    // Check whether the object is close enough to its target
+    // Check whether the object is close enough
+    // to its target position and rotation
     public bool TrySnapToTarget()
     {
         if (isLocked)
@@ -153,11 +176,12 @@ public class ObjectDrag : MonoBehaviour
                 startPosition.z
             );
 
-            transform.rotation = Quaternion.Euler(
-                0f,
-                0f,
-                targetRotation
-            );
+            transform.rotation =
+                Quaternion.Euler(
+                    0f,
+                    0f,
+                    targetRotation
+                );
 
             isLocked = true;
 
@@ -167,11 +191,14 @@ public class ObjectDrag : MonoBehaviour
         return false;
     }
 
+    // Return the object to its original position
+    // and rotation
     public void ResetPosition()
     {
         if (!isLocked)
         {
             transform.position = startPosition;
+            transform.rotation = startRotation;
         }
     }
 }
