@@ -8,7 +8,7 @@ public class PuzzleManager : MonoBehaviour
     public ObjectDrag[] puzzleObjects;
 
     [Header("UI Settings")]
-    public MonoBehaviour uiManager;
+    public CompletedPanelController completedPanelController;
 
     private bool puzzleCompleted = false;
 
@@ -178,12 +178,15 @@ public class PuzzleManager : MonoBehaviour
 
         Debug.Log("Puzzle Completed!");
 
-        // Show the success UI
-        if (uiManager != null)
+        // Show the Completed panel
+        if (completedPanelController != null)
         {
-            uiManager.SendMessage(
-                "ShowSuccess",
-                SendMessageOptions.DontRequireReceiver
+            completedPanelController.ShowCompleted();
+        }
+        else
+        {
+            Debug.LogWarning(
+                "CompletedPanelController is not assigned!"
             );
         }
     }
