@@ -1,4 +1,5 @@
 # LumenAcademy
+itch page: https://eileenhwang.itch.io/lumen-academy
 
 Team Members:
 - 3D artists: Kimmy, Eileen
